@@ -186,7 +186,7 @@
                                   <div class="laptop__display">
                                     <div class="laptop__bar" aria-hidden="true">
                                         <span></span><span></span><span></span>
-                                        <em class="laptop__url{{ p.cardScreens is defined ? ' laptop__url--clair' }}">{{ (p.url|default(''))|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</em>
+                                        <em class="laptop__url laptop__url--clair">{{ (p.url|default(''))|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</em>
                                     </div>
                                     {% if p.cardScreens is defined %}
                                     {# Captures 16/10 calées en haut, avec leur propre texte alternatif : [fichier, FR, EN] #}
@@ -322,7 +322,8 @@
                         {% for item in group.items %}
                             <button type="button" class="skill-chip skill-{{ group.accent }}" data-note="{{ item.note }}"
                                     data-fr-note="{{ item.note }}"
-                                    data-en-note="{{ item.note_en|default(item.note) }}">
+                                    data-en-note="{{ item.note_en|default(item.note) }}"{% if item.nom_en is defined %}
+                                    data-fr="{{ item.nom }}" data-en="{{ item.nom_en }}"{% endif %}>
                                 {{ item.nom }}
                             </button>
                         {% endfor %}
