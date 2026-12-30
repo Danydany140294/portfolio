@@ -125,12 +125,12 @@
                       </div>
                       <div class="project-foot">
                         <ul class="tags">
-                            {% for t in p.tags %}<li>{{ t }}</li>{% endfor %}
+                            {% for t in p.tags %}<li{% if p.tags_en is defined %} data-fr="{{ t }}" data-en="{{ p.tags_en[loop.index0] }}"{% endif %}>{{ t }}</li>{% endfor %}
                         </ul>
-                        {% if p.demoAccounts is defined %}
-                            <p class="mono small accent" style="margin-top:14px;"
-                               data-fr="🔑 Accès de démo disponibles — testez chaque rôle dans l'étude de cas"
-                               data-en="🔑 Demo access available — try each role in the case study">🔑 Accès de démo disponibles — testez chaque rôle dans l'étude de cas</p>
+                        {% if p.cardNote is defined %}
+                            <p class="mono small accent project-note" style="margin-top:14px;"
+                               data-fr="{{ p.cardNote }}"
+                               data-en="{{ p.cardNote_en|default(p.cardNote) }}">{{ p.cardNote }}</p>
                         {% elseif isPortrait %}
                             <p class="mono small accent" style="margin-top:14px;"
                                data-fr="📱 Captures réalisées avec un profil fictif — aucune donnée personnelle, aucune donnée réelle"
@@ -142,7 +142,7 @@
                         {% endif %}
                         <div class="project-actions">
                             {% if p.url %}
-                                <a class="btn btn-primary" href="{{ p.url }}" target="_blank" rel="noopener"
+                                <a class="btn btn-primary{{ p.primaryCtaClass is defined ? ' ' ~ p.primaryCtaClass }}" href="{{ p.url }}" target="_blank" rel="noopener"
                                    data-fr="{{ p.primaryCta }} ↗"
                                    data-en="{{ p.primaryCta_en|default(p.primaryCta) }} ↗">{{ p.primaryCta }} ↗</a>
                                 <a class="btn btn-ghost" href="{{ p.projectUrl }}" data-fr="Voir l'étude de cas" data-en="View the case study">Voir l'étude de cas</a>
@@ -186,8 +186,18 @@
                                   <div class="laptop__display">
                                     <div class="laptop__bar" aria-hidden="true">
                                         <span></span><span></span><span></span>
-                                        <em class="laptop__url">{{ (p.url|default(''))|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</em>
+                                        <em class="laptop__url{{ p.cardScreens is defined ? ' laptop__url--clair' }}">{{ (p.url|default(''))|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</em>
                                     </div>
+                                    {% if p.cardScreens is defined %}
+                                    {# Captures 16/10 calées en haut, avec leur propre texte alternatif : [fichier, FR, EN] #}
+                                    <div class="laptop__screen laptop__screen--haut" data-cycle data-offset="0">
+                                        {% for s in p.cardScreens %}
+                                            <img class="{{ loop.first ? 'is-on' : '' }}" src="{{ asset('images/' ~ s[0]) }}" alt="{{ s[1] }}"
+                                                 data-fr-alt="{{ s[1] }}" data-en-alt="{{ s[2] }}"
+                                                 loading="lazy" width="1440" height="900">
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
                                     <div class="laptop__screen" data-cycle data-offset="0">
                                         {% for img in p.images|slice(0, 4) %}
                                             <img class="{{ loop.first ? 'is-on' : '' }}" src="{{ asset('images/' ~ img) }}" alt="Aperçu de l'interface du projet {{ p.title }} ({{ loop.index }})"
@@ -196,6 +206,7 @@
                                                  loading="{{ loop.first ? 'eager' : 'lazy' }}" width="1440" height="810">
                                         {% endfor %}
                                     </div>
+                                    {% endif %}
                                   </div>
                                 </div>
                                 <div class="laptop__base" aria-hidden="true"></div>
