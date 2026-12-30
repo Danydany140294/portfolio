@@ -598,7 +598,7 @@ class PortfolioController extends AbstractController
                         ['Coordination des visites médicales des étrangers arrivant en France', 'Coordinating the medical visits of foreigners arriving in France'],
                         ['Audit des usagers et orientation', 'User audits and guidance'],
                         ['Suivi des dossiers et communication avec de multiples interlocuteurs', 'Case follow-up and communication with many contacts'],
-                        ['En parallèle : conception et mise en production de 3 applications Symfony', 'In parallel: designing and shipping 3 Symfony applications'],
+                        ['En parallèle : conception de 3 applications Symfony', 'In parallel: designing 3 Symfony applications'],
                     ],
                     'closing' => [
                         'lead' => 'En poste, et en recherche active.',
@@ -616,8 +616,8 @@ class PortfolioController extends AbstractController
                     'items' => [
                         ['nom' => 'PHP 8', 'note' => "Mon langage principal, utilisé sur tous mes projets en programmation orientée objet.", 'note_en' => "My main language, used on all my projects with object-oriented programming."],
                         ['nom' => 'Symfony 7', 'note' => "Le framework de Perline Cookies, DP Services et DANY AI : Doctrine, formulaires, sécurité, rôles et événements.", 'note_en' => "The framework behind Perline Cookies, DP Services and DANY AI: Doctrine, forms, security, roles and events."],
-                        ['nom' => 'MySQL', 'note' => "Des bases pensées pour de vrais usages : commandes, stocks, réservations, plannings.", 'note_en' => "Databases designed for real-world use: orders, stock, bookings, schedules."],
-                        ['nom' => 'PostgreSQL', 'note' => "La base de DANY AI : offres, scores, candidatures et profil.", 'note_en' => "The DANY AI database: offers, scores, applications and profile."],
+                        ['nom' => 'MySQL', 'note' => "La base de Perline Cookies, pensée pour un vrai usage : produits, commandes et stocks.", 'note_en' => "The Perline Cookies database, designed for real-world use: products, orders and stock."],
+                        ['nom' => 'PostgreSQL', 'note' => "La base de DANY AI (offres, scores, candidatures) et de DP Services (planning, missions, propriétaires).", 'note_en' => "The database behind DANY AI (offers, scores, applications) and DP Services (schedule, jobs, owners)."],
                         ['nom' => 'PHPUnit', 'note' => "Plus de 440 tests automatisés sur DANY AI, pour vérifier que rien ne casse quand je modifie le code.", 'note_en' => "Over 440 automated tests on DANY AI, to check that nothing breaks when I change the code."],
                         ['nom' => 'Docker Compose', 'note' => "Le même environnement en local et en production, sans surprise au déploiement.", 'note_en' => "The same environment locally and in production, with no surprises at deployment."],
                     ],
@@ -631,7 +631,7 @@ class PortfolioController extends AbstractController
                         ['nom' => 'JavaScript (ES6+)', 'note' => "Ce qu'il faut pour rendre l'interface vivante : DOM, fetch, carrousels et thème clair/sombre.", 'note_en' => "What it takes to bring the interface to life: DOM, fetch, carousels and light/dark theme."],
                         ['nom' => 'PWA', 'note' => "Des applications qui s'installent sur le téléphone comme une vraie application : DANY AI et DP Services.", 'note_en' => "Applications that install on the phone like a native app: DANY AI and DP Services."],
                         ['nom' => 'Twig', 'note' => "Des templates découpés en blocs réutilisables, pour ne jamais écrire deux fois la même chose.", 'note_en' => "Templates split into reusable blocks, so I never write the same thing twice."],
-                        ['nom' => 'FullCalendar', 'note' => "Le planning de DP Services : les missions se déplacent au glisser-déposer.", 'note_en' => "The DP Services schedule: missions move with drag and drop."],
+                        ['nom' => 'FullCalendar', 'note' => "Le planning des premières versions de DP Services, avant que je le refasse en pages rendues par le serveur.", 'note_en' => "The schedule in the early versions of DP Services, before I rebuilt it as server-rendered pages."],
                     ],
                 ],
                 [
@@ -639,7 +639,7 @@ class PortfolioController extends AbstractController
                     'accent' => 'coral',
                     'items' => [
                         ['nom' => 'Stripe', 'note' => "Le paiement de Perline Cookies, avec un webhook qui valide la commande seulement une fois l'argent reçu.", 'note_en' => "The Perline Cookies payment, with a webhook that confirms the order only once the money has been received."],
-                        ['nom' => 'Google Places API', 'note' => "Des adresses saisies en quelques lettres, sans fautes, pour que les salariées trouvent le bon endroit.", 'note_en' => "Addresses autocompleted after a few letters, without typos, so employees find the right place."],
+                        ['nom' => 'OpenStreetMap (Nominatim)', 'note' => "La recherche de prospects de DP Services : trouver les conciergeries et les agences d'une ville, avec un nombre d'appels limité et des réponses gardées en cache.", 'note_en' => "The DP Services prospect search: finding concierge businesses and agencies in a town, with a capped number of calls and cached answers."],
                         ['nom' => 'Google Calendar API', 'note' => "Les missions de DP Services arrivent directement dans l'agenda de chacun.", 'note_en' => "DP Services missions arrive directly in everyone's calendar."],
                         ['nom' => 'Brevo', 'note' => "Tous les e-mails automatiques de mes projets : confirmations, notifications et formulaire de contact.", 'note_en' => "Every automatic email in my projects: confirmations, notifications and contact form."],
                         ['nom' => 'Claude API (Anthropic)', 'note' => "Au cœur de DANY AI, mon projet d'aide à la recherche d'emploi : scoring expliqué, lettres, coach d'entretien et chat.", 'note_en' => "At the heart of DANY AI, my job-search assistant: explained scoring, letters, interview coach and chat."],
@@ -652,7 +652,7 @@ class PortfolioController extends AbstractController
                     'items' => [
                         ['nom' => 'Git & GitHub', 'note' => "Tous mes projets sont versionnés, du premier commit à la mise en production.", 'note_en' => "All my projects are versioned, from the first commit to production."],
                         ['nom' => 'Figma', 'note' => "Je dessine les écrans avant de les coder, pour savoir où je vais.", 'note_en' => "I design the screens before coding them, so I know where I'm going."],
-                        ['nom' => 'Hébergement Hetzner', 'note' => "Mes sites tournent sur mon propre VPS : déploiement, SSL, crons et mises à jour, je gère tout.", 'note_en' => "My sites run on my own VPS: deployment, SSL, crons and updates, I handle everything."],
+                        ['nom' => 'Hébergement Hetzner', 'nom_en' => 'Hetzner hosting', 'note' => "Mes sites tournent sur mon propre VPS : déploiement, SSL, crons et mises à jour, je gère tout.", 'note_en' => "My sites run on my own VPS: deployment, SSL, crons and updates, I handle everything."],
                     ],
                 ],
             ],
