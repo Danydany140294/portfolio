@@ -10,3 +10,8 @@
 ###< symfony/framework-bundle ###
 
 compose.override.yaml
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
