@@ -1,5 +1,5 @@
 {# Bas de fiche : ouvrir la démo, voir le code, me contacter (la partie Contact de l'accueil).
-   Données : project.fin { titre, texte (+ _en) }, project.url, project.githubUrl. #}
+   Données : project.fin { titre, texte (+ _en), facultatifs : bouton (+ _en) }, project.url, project.githubUrl. #}
 <section class="section pt-0">
     <div class="container">
         <div class="glass r-fin">
@@ -8,7 +8,8 @@
             <p class="muted" data-fr="{{ project.fin.texte }}" data-en="{{ project.fin.texte_en }}">{{ project.fin.texte }}</p>
             <div class="r-fin__actions">
                 {% if project.url %}
-                    <a class="btn btn-primary btn-fonce" href="{{ project.url }}" target="_blank" rel="noopener" data-fr="Ouvrir la démo ↗" data-en="Open the demo ↗">Ouvrir la démo ↗</a>
+                    {% set boutonFr = project.fin.bouton|default('Ouvrir la démo ↗') %}
+                    <a class="btn btn-primary btn-fonce" href="{{ project.url }}" target="_blank" rel="noopener" data-fr="{{ boutonFr }}" data-en="{{ project.fin.bouton_en|default('Open the demo ↗') }}">{{ boutonFr }}</a>
                 {% endif %}
                 {% if project.githubUrl %}
                     <a class="btn btn-ghost" href="{{ project.githubUrl }}" target="_blank" rel="noopener" data-fr="Voir le code" data-en="View the code">Voir le code</a>

@@ -163,6 +163,13 @@
             <ul class="bullets">
                 {% for o in project.objectifs %}<li data-fr="{{ o }}" data-en="{{ project.objectifs_en[loop.index0]|default(o) }}">{{ o }}</li>{% endfor %}
             </ul>
+
+            {% if project.fierte is defined %}
+                <div class="glass case-fierte">
+                    <p class="eyebrow" data-fr="Ce dont je suis le plus fier" data-en="What I'm proudest of">Ce dont je suis le plus fier</p>
+                    <p data-fr="{{ project.fierte }}" data-en="{{ project.fierte_en|default(project.fierte) }}">{{ project.fierte }}</p>
+                </div>
+            {% endif %}
         </div>
 
         <div>

@@ -1573,3 +1573,7 @@ body.lightbox-open { overflow: hidden; }
 :root[data-theme="light"] .contact-retour--erreur .contact-retour__titre,
 :root[data-theme="light"] .field-erreur { color: #9F1239; }
 :root[data-theme="light"] .field [aria-invalid="true"] { border-color: #BE123C; }
+
+/* ---------- Fiche projet : encadré « Ce dont je suis le plus fier » (facultatif, project.fierte) ---------- */
+.case-fierte { margin-top: 28px; padding: 20px 22px; }
+.case-fierte p:last-child { margin-top: 8px; font-size: 1.05rem; line-height: 1.6; }
