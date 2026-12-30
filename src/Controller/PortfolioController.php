@@ -179,8 +179,8 @@ class PortfolioController extends AbstractController
                 // Carte de l'accueil et description de la page.
                 'description' => "Un outil sur mesure pour une conciergerie : le planning des agents, les checklists sur le terrain, les demandes des propriétaires et le récapitulatif du mois.",
                 'description_en' => "A tailor-made tool for a concierge business: the cleaners' schedule, on-site checklists, owners' requests and the monthly summary.",
-                'tags' => ['Symfony 7.4', 'PostgreSQL 16', 'Twig', 'FullCalendar', 'API Google Agenda', 'Docker Compose'],
-                'tags_en' => ['Symfony 7.4', 'PostgreSQL 16', 'Twig', 'FullCalendar', 'Google Calendar API', 'Docker Compose'],
+                'tags' => ['Symfony 7.4', 'PostgreSQL 16', 'Twig', 'PWA', 'API Google Agenda', 'Docker Compose'],
+                'tags_en' => ['Symfony 7.4', 'PostgreSQL 16', 'Twig', 'PWA', 'Google Calendar API', 'Docker Compose'],
                 'intro' => "Une conciergerie, ça se gère vite à coups d'appels et de messages WhatsApp. J'ai construit un seul outil pour tout réunir : le planning des agents, les checklists sur le terrain, les demandes des propriétaires et le récapitulatif du mois.",
                 'intro_en' => "A concierge business can quickly end up being run through phone calls and WhatsApp messages. I built a single tool to bring it all together: the cleaners' schedule, on-site checklists, owners' requests and the monthly summary.",
                 'accent' => 'violet',
