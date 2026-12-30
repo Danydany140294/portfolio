@@ -1,0 +1,8 @@
+{# Encadré « Tester l'application » : une démo publique, sans identifiant à recopier.
+   Données : project.demo { titre, texte (+ _en) } et project.url (adresse de la démo). #}
+<div class="glass demo-accounts" style="margin-top:28px; padding:24px;">
+    <p class="eyebrow" data-fr="Tester l'application" data-en="Try the application">Tester l'application</p>
+    <h3 style="margin-top:10px; font-size:1.3rem;" data-fr="{{ project.demo.titre }}" data-en="{{ project.demo.titre_en }}">{{ project.demo.titre }}</h3>
+    <p class="muted" style="margin-top:8px; max-width:46rem;" data-fr="{{ project.demo.texte }}" data-en="{{ project.demo.texte_en }}">{{ project.demo.texte }}</p>
+    <a class="btn btn-primary btn-fonce" href="{{ project.url }}" target="_blank" rel="noopener" style="margin-top:20px;" data-fr="Ouvrir la démo ↗" data-en="Open the demo ↗">Ouvrir la démo ↗</a>
+</div>

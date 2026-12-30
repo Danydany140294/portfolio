@@ -1,0 +1,20 @@
+{# Bas de fiche : ouvrir la démo, voir le code, me contacter (la partie Contact de l'accueil).
+   Données : project.fin { titre, texte (+ _en) }, project.url, project.githubUrl. #}
+<section class="section pt-0">
+    <div class="container">
+        <div class="glass r-fin">
+            <p class="eyebrow" data-fr="Et maintenant" data-en="What next">Et maintenant</p>
+            <h2 data-fr="{{ project.fin.titre }}" data-en="{{ project.fin.titre_en }}">{{ project.fin.titre }}</h2>
+            <p class="muted" data-fr="{{ project.fin.texte }}" data-en="{{ project.fin.texte_en }}">{{ project.fin.texte }}</p>
+            <div class="r-fin__actions">
+                {% if project.url %}
+                    <a class="btn btn-primary btn-fonce" href="{{ project.url }}" target="_blank" rel="noopener" data-fr="Ouvrir la démo ↗" data-en="Open the demo ↗">Ouvrir la démo ↗</a>
+                {% endif %}
+                {% if project.githubUrl %}
+                    <a class="btn btn-ghost" href="{{ project.githubUrl }}" target="_blank" rel="noopener" data-fr="Voir le code" data-en="View the code">Voir le code</a>
+                {% endif %}
+                <a class="btn btn-ghost" href="{{ path('app_home') }}#contact" data-fr="Me contacter" data-en="Contact me">Me contacter</a>
+            </div>
+        </div>
+    </div>
+</section>

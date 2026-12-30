@@ -2,6 +2,12 @@
 
 {% block title %}{{ project.title }} — Étude de cas | Dany Dauberton{% endblock %}
 {% block description %}{{ project.description }}{% endblock %}
+{# Fiche avec son propre aperçu de partage (titre, description, image) : les autres fiches gardent celui du site. #}
+{% block title_i18n %}{% if project.share is defined %} data-fr="{{ project.share.title }}" data-en="{{ project.share.title_en }}"{% endif %}{% endblock %}
+{% block og_title %}{{ project.share is defined ? project.share.title : parent() }}{% endblock %}
+{% block og_description %}{{ project.share is defined ? project.share.description : parent() }}{% endblock %}
+{% block og_image %}{{ project.share is defined ? site_url ~ asset(project.share.image) : parent() }}{% endblock %}
+{% block og_image_alt %}{{ project.share is defined ? project.share.imageAlt : parent() }}{% endblock %}
 
 {% block body %}
 {% set isPortrait = (project.imageFormat|default('landscape')) == 'portrait' %}
@@ -30,6 +36,10 @@
             {% endif %}
         </div>
 
+        {% if project.roles is defined %}
+            {# Un onglet par rôle : captures ordinateur et mobile, avec leur explication #}
+            {% include 'project/_roles.html.twig' with { roles: project.roles } only %}
+        {% else %}
         <div class="case-cover embla{{ isPortrait ? ' case-cover--portrait' : ' case-cover--laptop' }}" data-embla>
             <div class="embla__viewport">
                 <div class="embla__container">
@@ -114,54 +124,16 @@
                 {% endif %}
             </figure>
         </div>
+        {% endif %}
 
         <dl class="case-meta">
             <div class="glass"><dt class="eyebrow" data-fr="Rôle" data-en="Role">Rôle</dt><dd data-fr="{{ project.role }}" data-en="{{ project.role_en|default(project.role) }}">{{ project.role }}</dd></div>
             <div class="glass"><dt class="eyebrow" data-fr="Durée" data-en="Duration">Durée</dt><dd data-fr="{{ project.duree }}" data-en="{{ project.duree_en|default(project.duree) }}">{{ project.duree }}</dd></div>
-            <div class="glass"><dt class="eyebrow">Stack</dt><dd>{{ project.tags|join(' · ') }}</dd></div>
+            <div class="glass"><dt class="eyebrow">Stack</dt><dd{% if project.tags_en is defined %} data-fr="{{ project.tags|join(' · ') }}" data-en="{{ project.tags_en|join(' · ') }}"{% endif %}>{{ project.tags|join(' · ') }}</dd></div>
         </dl>
 
-        {% if project.demoAccounts is defined %}
-            <div class="glass demo-accounts" style="margin-top:28px; padding:24px;">
-                <p class="eyebrow" data-fr="Tester l'application" data-en="Try the application">Tester l'application</p>
-                <h3 style="margin-top:10px; font-size:1.3rem;" data-fr="Accès de démonstration" data-en="Demo access">Accès de démonstration</h3>
-               <p class="muted" style="margin-top:8px; font-size:.9rem;"
-                  data-fr="Les données sont fictives. Choisissez un rôle et connectez-vous pour tester l'application."
-                  data-en="The data is fictitious. Choose a role and log in to try the application.">
-    Les données sont fictives. Choisissez un rôle et connectez-vous pour tester l'application.
-</p>
-                <div class="demo-accounts-grid" style="margin-top:20px; display:grid; gap:14px;">
-                    {% for acc in project.demoAccounts %}
-                        <div class="demo-account-row" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--border);">
-                            <span class="chip chip-{{ project.accent }}" style="flex-shrink:0;"
-                                  data-fr="{{ acc.role }}"
-                                  data-en="{{ acc.role_en|default(acc.role) }}">{{ acc.role }}</span>
-                                                        <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:6px;">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <p class="mono" style="font-size:.85rem;">{{ acc.email }}</p>
-                                    <button type="button" class="copy-field-btn" data-value="{{ acc.email }}" title="Copier l'identifiant"
-                                            data-fr-title="Copier l'identifiant" data-en-title="Copy the username"
-                                            style="border:none; background:transparent; cursor:pointer; color:var(--muted); padding:2px;">
-                                        📋
-                                    </button>
-                                </div>
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <p class="mono muted" style="font-size:.78rem;">{{ acc.password }}</p>
-                                    <button type="button" class="copy-field-btn" data-value="{{ acc.password }}" title="Copier le mot de passe"
-                                            data-fr-title="Copier le mot de passe" data-en-title="Copy the password"
-                                            style="border:none; background:transparent; cursor:pointer; color:var(--muted); padding:2px;">
-                                        📋
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-                <a class="btn btn-primary" href="{{ project.url }}login" target="_blank" rel="noopener" style="margin-top:20px;"
-                   data-fr="Ouvrir DP Services ↗" data-en="Open DP Services ↗">
-                    Ouvrir DP Services ↗
-                </a>
-            </div>
+        {% if project.demo is defined %}
+            {% include 'project/_demo.html.twig' %}
         {% elseif isPortrait %}
             <div class="glass demo-note" style="margin-top:28px; padding:24px;">
                 <p class="eyebrow" data-fr="À propos des captures" data-en="About the screenshots">À propos des captures</p>
@@ -178,9 +150,14 @@
         <div class="reveal">
             <p class="eyebrow" data-fr="Contexte" data-en="Context">Contexte</p>
             <h2 data-fr="Le point de départ" data-en="The starting point">Le point de départ</h2>
-            <p class="muted"
-               data-fr="{{ project.context }}"
-               data-en="{{ project.context_en|default(project.context) }}">{{ project.context }}</p>
+            {# Le contexte tient en un paragraphe (texte) ou plusieurs (liste) #}
+            {% set contexte = project.context is iterable ? project.context : [project.context] %}
+            {% set contexteEn = project.context_en is defined ? (project.context_en is iterable ? project.context_en : [project.context_en]) : contexte %}
+            {% for c in contexte %}
+                <p class="muted"{% if not loop.first %} style="margin-top:14px"{% endif %}
+                   data-fr="{{ c }}"
+                   data-en="{{ contexteEn[loop.index0]|default(c) }}">{{ c }}</p>
+            {% endfor %}
 
             <p class="eyebrow mt-lg" data-fr="Objectifs" data-en="Goals">Objectifs</p>
             <ul class="bullets">
@@ -190,8 +167,10 @@
 
         <div>
             <div class="reveal">
-                <p class="eyebrow" data-fr="Démarche" data-en="Approach">Démarche</p>
-                <h2 data-fr="Du cadrage à la mise en ligne" data-en="From scoping to launch">Du cadrage à la mise en ligne</h2>
+                {% set dEyebrow = project.demarcheEyebrow|default('Démarche') %}
+                {% set dTitre = project.demarcheTitre|default('Du cadrage à la mise en ligne') %}
+                <p class="eyebrow" data-fr="{{ dEyebrow }}" data-en="{{ project.demarcheEyebrow_en|default('Approach') }}">{{ dEyebrow }}</p>
+                <h2 data-fr="{{ dTitre }}" data-en="{{ project.demarcheTitre_en|default('From scoping to launch') }}">{{ dTitre }}</h2>
             </div>
             <div class="steps">
                 {% for d in project.demarche %}
@@ -290,9 +269,14 @@
 </section>
 {% endif %}
 
+{% if project.fin is defined %}
+    {% include 'project/_fin.html.twig' %}
+{% endif %}
+
 {% endblock %}
 
 {% block javascripts %}
+    {% if not (project.roles is defined) %}
     <script src="https://cdn.jsdelivr.net/npm/embla-carousel@8/embla-carousel.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -343,16 +327,6 @@
                 if (typeof syncLightboxToIndex === 'function') {
                     syncLightboxToIndex(lightboxIndexRef.current);
                 }
-            });
-
-            document.querySelectorAll('.copy-field-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    navigator.clipboard.writeText(btn.dataset.value).then(function () {
-                        var original = btn.textContent;
-                        btn.textContent = '✓';
-                        setTimeout(function () { btn.textContent = original; }, 1200);
-                    });
-                });
             });
 
             // ---------- Lightbox : agrandissement plein écran au clic ----------
@@ -441,4 +415,5 @@
             });
         });
     </script>
+    {% endif %}
 {% endblock %}

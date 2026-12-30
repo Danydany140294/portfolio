@@ -2,7 +2,7 @@
 (function () {
     var STORAGE_KEY = 'portfolio_lang';
     // Attributs traduisibles : data-fr-placeholder, data-en-note, etc.
-    var ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'data-note', 'data-default'];
+    var ATTRS = ['placeholder', 'aria-label', 'aria-roledescription', 'title', 'alt', 'data-note', 'data-default'];
 
     function getInitialLang() {
         var saved = null;

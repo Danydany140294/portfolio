@@ -1,0 +1,115 @@
+{#
+    Composant « un onglet par rôle » : cartes de rôle, interrupteur Ordinateur / Mobile,
+    une galerie par vue avec une explication sous chaque capture.
+    Données attendues (voir la fiche DP Services dans PortfolioController) :
+      roles.dossier   dossier des captures dans public/images
+      roles.adresse   texte de la barre d'adresse de l'ordinateur
+      roles.note / note_en
+      roles.liste     [{ id, icone, defaut ('ordinateur'|'mobile'), nom, phrase, intro (+ _en),
+                         ordinateur: [[fichier, titre, titre_en, texte, texte_en], …], mobile: […] }]
+    Sans JavaScript, tout reste visible : chaque rôle avec ses deux galeries, l'une sous l'autre.
+    Le comportement est dans _roles.js, écrit dans la page juste après le composant : il s'applique avant le premier
+    affichage, donc seules les premières captures se chargent et rien ne bouge.
+#}
+{% set icones = {
+    agenda: '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.8v3.4M16 2.8v3.4M7.5 13.5h3M7.5 17h6"/>',
+    maison: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+    checklist: '<rect x="5" y="3.5" width="14" height="17.5" rx="2.5"/><path d="M9 3.5h6v2.5H9z"/><path d="m8.5 12 2 2 4-4M8.5 17.5h7"/>',
+    devis: '<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6M9 19h3.5"/>',
+    ordinateur: '<rect x="4" y="5" width="16" height="10.5" rx="1.6"/><path d="M2.5 19h19"/>',
+    mobile: '<rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M11 18h2"/>',
+    prec: '<path d="M15 5l-7 7 7 7"/>',
+    suiv: '<path d="M9 5l7 7-7 7"/>'
+} %}
+{% macro ico(d, petit) %}<svg class="r-ico{{ petit ? ' r-ico--sm' }}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ d|raw }}</svg>{% endmacro %}
+{% set vues = {
+    ordinateur: { fr: 'sur ordinateur', en: 'on a computer', titreFr: 'Captures sur ordinateur', titreEn: 'Computer screenshots' },
+    mobile: { fr: 'sur mobile', en: 'on mobile', titreFr: 'Captures sur mobile', titreEn: 'Mobile screenshots' }
+} %}
+
+<section class="r-roles r-style-1" aria-labelledby="roles-titre" data-roles>
+    <p class="eyebrow" data-fr="L'application, rôle par rôle" data-en="The app, role by role">L'application, rôle par rôle</p>
+    <h2 id="roles-titre" class="r-titre" data-fr="Choisissez un rôle pour voir son espace" data-en="Choose a role to see their space">Choisissez un rôle pour voir son espace</h2>
+    <p class="muted r-aide" data-fr="L'outil a quatre types d'utilisateurs. Chacun voit seulement ce qui le concerne." data-en="The tool has four kinds of user. Each one only sees what concerns them.">L'outil a quatre types d'utilisateurs. Chacun voit seulement ce qui le concerne.</p>
+
+    <div class="r-corps">
+        <div class="r-tabs" role="tablist" aria-labelledby="roles-titre">
+            {% for r in roles.liste %}
+                <button type="button" class="r-tab" role="tab" id="tab-{{ r.id }}" aria-controls="pan-{{ r.id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" tabindex="{{ loop.first ? 0 : -1 }}">
+                    <span class="r-tab__ico">{{ _self.ico(icones[r.icone]) }}</span>
+                    <span class="r-tab__txt">
+                        <span class="r-tab__nom" data-fr="{{ r.nom }}" data-en="{{ r.nom_en }}">{{ r.nom }}</span>
+                        <span class="r-tab__phrase" data-fr="{{ r.phrase }}" data-en="{{ r.phrase_en }}">{{ r.phrase }}</span>
+                    </span>
+                    <span class="r-tab__etat" aria-hidden="true" data-fr="Affiché" data-en="Shown">Affiché</span>
+                </button>
+            {% endfor %}
+        </div>
+
+        <div class="r-scene">
+            {% for r in roles.liste %}
+                <div class="r-panel" role="tabpanel" id="pan-{{ r.id }}" aria-labelledby="tab-{{ r.id }}" data-defaut="{{ r.defaut }}">
+                    <h3 class="r-panel__titre"><span class="r-panel__ico">{{ _self.ico(icones[r.icone]) }}</span><span data-fr="{{ r.nom }}" data-en="{{ r.nom_en }}">{{ r.nom }}</span> <span class="r-panel__phrase" data-fr="· {{ r.phrase }}" data-en="· {{ r.phrase_en }}">· {{ r.phrase }}</span></h3>
+                    <p class="r-panel__intro" data-fr="{{ r.intro }}" data-en="{{ r.intro_en }}">{{ r.intro }}</p>
+
+                    <div class="r-vue" role="group" aria-label="Type d'écran" data-fr-aria-label="Type d'écran" data-en-aria-label="Screen type">
+                        <span class="r-vue__label" aria-hidden="true" data-fr="Écran" data-en="Screen">Écran</span>
+                        <button type="button" class="r-vue__btn" data-vue-btn="ordinateur" aria-pressed="false">{{ _self.ico(icones.ordinateur, true) }}<span data-fr="Ordinateur" data-en="Computer">Ordinateur</span></button>
+                        <button type="button" class="r-vue__btn" data-vue-btn="mobile" aria-pressed="false">{{ _self.ico(icones.mobile, true) }}<span data-fr="Mobile" data-en="Mobile">Mobile</span></button>
+                    </div>
+
+                    <div class="r-galeries">
+                        {% for vue in ['ordinateur', 'mobile'] %}
+                            {% set caps = attribute(r, vue) %}
+                            {% set v = attribute(vues, vue) %}
+                            {% set nomGalFr = r.nom ~ ', captures ' ~ v.fr %}
+                            {% set nomGalEn = r.nom_en ~ ', screenshots ' ~ v.en %}
+                            <section class="r-galerie" data-vue="{{ vue }}" aria-roledescription="carrousel" data-fr-aria-roledescription="carrousel" data-en-aria-roledescription="carousel"
+                                     aria-label="{{ nomGalFr }}" data-fr-aria-label="{{ nomGalFr }}" data-en-aria-label="{{ nomGalEn }}">
+                                <h4 class="r-sansjs" data-fr="{{ v.titreFr }}" data-en="{{ v.titreEn }}">{{ v.titreFr }}</h4>
+                                <ul class="r-piste" tabindex="0"
+                                    aria-label="{{ nomGalFr }}. Faites défiler sur le côté."
+                                    data-fr-aria-label="{{ nomGalFr }}. Faites défiler sur le côté."
+                                    data-en-aria-label="{{ nomGalEn }}. Scroll sideways.">
+                                    {% for c in caps %}
+                                        {% set src = asset('images/' ~ roles.dossier ~ '/' ~ c[0] ~ '.webp') %}
+                                        <li class="r-slide" role="group" aria-roledescription="capture" data-fr-aria-roledescription="capture" data-en-aria-roledescription="screenshot"
+                                            aria-label="{{ loop.index }} sur {{ loop.length }} : {{ c[1] }}"
+                                            data-fr-aria-label="{{ loop.index }} sur {{ loop.length }} : {{ c[1] }}"
+                                            data-en-aria-label="{{ loop.index }} of {{ loop.length }}: {{ c[2] }}">
+                                            <figure class="r-fig">
+                                                {% if vue == 'ordinateur' %}
+                                                    <div class="r-laptop">
+                                                        <div class="laptop"><div class="laptop__display">
+                                                            <div class="laptop__bar" aria-hidden="true"><span></span><span></span><span></span><em class="laptop__url">{{ roles.adresse }}</em></div>
+                                                            <div class="r-laptop__screen"><img src="{{ src }}" alt="{{ c[1] }}" data-fr-alt="{{ c[1] }}" data-en-alt="{{ c[2] }}" width="1440" height="900" loading="lazy" decoding="async"></div>
+                                                        </div></div>
+                                                        <div class="laptop__base" aria-hidden="true"></div>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="r-phone"><span class="r-phone__frame"><img src="{{ src }}" alt="{{ c[1] }}" data-fr-alt="{{ c[1] }}" data-en-alt="{{ c[2] }}" width="585" height="1266" loading="lazy" decoding="async"></span></div>
+                                                {% endif %}
+                                                <figcaption class="r-cap">
+                                                    <span class="r-cap__num mono" aria-hidden="true">{{ loop.index }} / {{ loop.length }}</span>
+                                                    <strong class="r-cap__titre" data-fr="{{ c[1] }}" data-en="{{ c[2] }}">{{ c[1] }}</strong>
+                                                    <span class="r-cap__texte" data-fr="{{ c[3] }}" data-en="{{ c[4] }}">{{ c[3] }}</span>
+                                                </figcaption>
+                                            </figure>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                <div class="r-nav">
+                                    <button type="button" class="r-fleche" data-prec aria-label="Capture précédente" data-fr-aria-label="Capture précédente" data-en-aria-label="Previous screenshot">{{ _self.ico(icones.prec, true) }}</button>
+                                    <p class="r-compteur" aria-live="polite"><span class="sr-only" data-fr="Capture " data-en="Screenshot ">Capture </span><span data-n>1</span><span aria-hidden="true"> / </span><span class="sr-only" data-fr=" sur " data-en=" of "> sur </span><span>{{ caps|length }}</span></p>
+                                    <button type="button" class="r-fleche" data-suiv aria-label="Capture suivante" data-fr-aria-label="Capture suivante" data-en-aria-label="Next screenshot">{{ _self.ico(icones.suiv, true) }}</button>
+                                </div>
+                            </section>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    <p class="case-media-note muted" data-fr="{{ roles.note }}" data-en="{{ roles.note_en|default(roles.note) }}">{{ roles.note }}</p>
+</section>
+<script>{{ source('project/_roles.js') }}</script>
