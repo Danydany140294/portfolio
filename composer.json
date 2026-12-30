@@ -11,7 +11,7 @@
         "symfony/brevo-mailer": "8.1.*",
         "symfony/console": "8.1.*",
         "symfony/dotenv": "8.1.*",
-        "symfony/flex": "^2",
+        "symfony/flex": "^2.12",
         "symfony/framework-bundle": "8.1.*",
         "symfony/mailer": "8.1.*",
         "symfony/runtime": "8.1.*",
