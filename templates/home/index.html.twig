@@ -363,31 +363,89 @@
                 </div>
             </div>
 
+            {# Résultat du dernier envoi (une seule fois) : confirmation, ou erreurs avec le texte de la personne remis dans les champs #}
+            {% set retours = app.flashes('contact') %}
+            {% set retour = retours ? retours|last : null %}
+            {% set saisie = retour and retour.statut == 'erreur' ? retour.saisie : {} %}
+            {% set erreurs = retour and retour.statut == 'erreur' ? retour.erreurs : [] %}
+            {% set messagesChamps = {
+                nom: ['Indiquez votre nom.', 'Please enter your name.'],
+                email: ['Indiquez une adresse e-mail valide, par exemple vous@exemple.fr.', 'Please enter a valid email address, for example you@example.com.'],
+                sujet: ['Indiquez le sujet de votre message.', 'Please enter a subject.'],
+                message: ['Écrivez votre message.', 'Please write your message.']
+            } %}
+            {% set messagesAutres = {
+                session: ['La page était ouverte depuis longtemps et le message n’est pas parti. Votre texte est conservé : il suffit de l’envoyer à nouveau.', 'The page had been open for a long time and the message was not sent. Your text has been kept: just send it again.'],
+                envoi: ['Le message n’a pas pu partir pour une raison technique. Votre texte est conservé : réessayez dans un instant, ou écrivez-moi par e-mail.', 'The message could not be sent for a technical reason. Your text has been kept: try again in a moment, or email me.']
+            } %}
             <form class="contact-form" method="post" action="{{ path('app_contact') }}" novalidate>
                 <input type="hidden" name="_token" value="{{ csrf_token('contact') }}">
+                {% if retour and retour.statut == 'ok' %}
+                    <div id="contact-retour" class="contact-retour contact-retour--ok" role="status" tabindex="-1">
+                        <p class="contact-retour__titre" data-fr="Merci, votre message est bien parti." data-en="Thank you, your message has been sent.">Merci, votre message est bien parti.</p>
+                        <p data-fr="Je vous réponds sous 24 à 48 heures." data-en="I will reply within 24 to 48 hours.">Je vous réponds sous 24 à 48 heures.</p>
+                    </div>
+                {% elseif retour %}
+                    {% set aCorriger = erreurs|filter(e => messagesChamps[e] is defined) %}
+                    <div id="contact-retour" class="contact-retour contact-retour--erreur" role="alert" tabindex="-1">
+                        {% if aCorriger|length %}
+                            <p class="contact-retour__titre" data-fr="Le message n’est pas parti. Merci de corriger :" data-en="Your message was not sent. Please correct the following:">Le message n’est pas parti. Merci de corriger :</p>
+                            <ul>
+                                {% for e in aCorriger %}
+                                    <li><a href="#{{ e }}" data-fr="{{ messagesChamps[e][0] }}" data-en="{{ messagesChamps[e][1] }}">{{ messagesChamps[e][0] }}</a></li>
+                                {% endfor %}
+                            </ul>
+                            <p data-fr="Ce que vous avez écrit est conservé." data-en="What you wrote has been kept.">Ce que vous avez écrit est conservé.</p>
+                        {% else %}
+                            <p class="contact-retour__titre" data-fr="Le message n’est pas parti." data-en="Your message was not sent.">Le message n’est pas parti.</p>
+                            {% for e in erreurs|filter(e => messagesAutres[e] is defined) %}
+                                <p data-fr="{{ messagesAutres[e][0] }}" data-en="{{ messagesAutres[e][1] }}">{{ messagesAutres[e][0] }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endif %}
                 <div class="field">
                     <label for="nom" data-fr="Nom" data-en="Name">Nom</label>
-                    <input id="nom" name="nom" type="text" required placeholder="Votre nom"
-                           data-fr-placeholder="Votre nom" data-en-placeholder="Your name">
+                    <input id="nom" name="nom" type="text" required placeholder="Votre nom" value="{{ saisie.nom|default('') }}"
+                           data-fr-placeholder="Votre nom" data-en-placeholder="Your name"{% if 'nom' in erreurs %} aria-invalid="true" aria-describedby="nom-erreur"{% endif %}>
+                    {% if 'nom' in erreurs %}<p class="field-erreur" id="nom-erreur" data-fr="{{ messagesChamps.nom[0] }}" data-en="{{ messagesChamps.nom[1] }}">{{ messagesChamps.nom[0] }}</p>{% endif %}
                 </div>
                 <div class="field">
                     <label for="email" data-fr="E-mail" data-en="Email">E-mail</label>
-                    <input id="email" name="email" type="email" required placeholder="vous@exemple.fr"
-                           data-fr-placeholder="vous@exemple.fr" data-en-placeholder="you@example.com">
+                    <input id="email" name="email" type="email" required placeholder="vous@exemple.fr" value="{{ saisie.email|default('') }}"
+                           data-fr-placeholder="vous@exemple.fr" data-en-placeholder="you@example.com"{% if 'email' in erreurs %} aria-invalid="true" aria-describedby="email-erreur"{% endif %}>
+                    {% if 'email' in erreurs %}<p class="field-erreur" id="email-erreur" data-fr="{{ messagesChamps.email[0] }}" data-en="{{ messagesChamps.email[1] }}">{{ messagesChamps.email[0] }}</p>{% endif %}
                 </div>
                 <div class="field">
                     <label for="sujet" data-fr="Sujet" data-en="Subject">Sujet</label>
-                    <input id="sujet" name="sujet" type="text" required placeholder="Opportunité, mission, question…"
-                           data-fr-placeholder="Opportunité, mission, question…" data-en-placeholder="Opportunity, assignment, question…">
+                    <input id="sujet" name="sujet" type="text" required placeholder="Opportunité, mission, question…" value="{{ saisie.sujet|default('') }}"
+                           data-fr-placeholder="Opportunité, mission, question…" data-en-placeholder="Opportunity, assignment, question…"{% if 'sujet' in erreurs %} aria-invalid="true" aria-describedby="sujet-erreur"{% endif %}>
+                    {% if 'sujet' in erreurs %}<p class="field-erreur" id="sujet-erreur" data-fr="{{ messagesChamps.sujet[0] }}" data-en="{{ messagesChamps.sujet[1] }}">{{ messagesChamps.sujet[0] }}</p>{% endif %}
                 </div>
                 <div class="field">
                     <label for="message">Message</label>
                     <textarea id="message" name="message" rows="5" required placeholder="Quelques lignes sur votre projet."
-                              data-fr-placeholder="Quelques lignes sur votre projet." data-en-placeholder="A few lines about your project."></textarea>
+                              data-fr-placeholder="Quelques lignes sur votre projet." data-en-placeholder="A few lines about your project."{% if 'message' in erreurs %} aria-invalid="true" aria-describedby="message-erreur"{% endif %}>{{ saisie.message|default('') }}</textarea>
+                    {% if 'message' in erreurs %}<p class="field-erreur" id="message-erreur" data-fr="{{ messagesChamps.message[0] }}" data-en="{{ messagesChamps.message[1] }}">{{ messagesChamps.message[0] }}</p>{% endif %}
                 </div>
                 <button class="btn btn-primary btn-block" type="submit" data-fr="Envoyer le message" data-en="Send message">Envoyer le message</button>
                 <p class="form-hint" data-fr="Réponse sous 24 à 48 heures." data-en="Reply within 24 to 48 hours.">Réponse sous 24 à 48 heures.</p>
             </form>
+            {% if retour %}
+            <script>
+            /* Après un envoi : la page se place sur le message, qui reçoit le focus (lu par les lecteurs d'écran),
+               une fois la langue appliquée. */
+            document.addEventListener('DOMContentLoaded', function () {
+                setTimeout(function () {
+                    var r = document.getElementById('contact-retour');
+                    if (!r) return;
+                    var w = r.closest('.reveal'); if (w) w.classList.add('visible');
+                    r.focus({ preventScroll: true });
+                    r.scrollIntoView({ block: 'start' });
+                }, 0);
+            });
+            </script>
+            {% endif %}
         </div>
     </div>
 </section>

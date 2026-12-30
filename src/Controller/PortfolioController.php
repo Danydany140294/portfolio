@@ -5,6 +5,7 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
@@ -721,21 +722,40 @@ class PortfolioController extends AbstractController
     }
 
     #[Route('/contact', name: 'app_contact', methods: ['POST'])]
+    /**
+     * Formulaire de contact. Le résultat est gardé pour une seule page (flash « contact ») :
+     * - succès : ['statut' => 'ok'] ;
+     * - erreur : ['statut' => 'erreur', 'erreurs' => codes, 'saisie' => ce que la personne a écrit, remis dans les champs].
+     * Codes : nom, email, sujet, message (champ à corriger), session (jeton expiré), envoi (panne d'envoi).
+     * Les textes affichés, en français et en anglais, sont dans templates/home/index.html.twig.
+     */
     public function contact(Request $request, MailerInterface $mailer): Response
     {
-        if (!$this->isCsrfTokenValid('contact', (string) $request->request->get('_token'))) {
-            $this->addFlash('error', 'Session expirée, merci de réessayer.');
-            return $this->redirectToRoute('app_home', ['_fragment' => 'contact']);
-        }
-
         $nom = trim((string) $request->request->get('nom'));
         $emailVisiteur = trim((string) $request->request->get('email'));
         $sujet = trim((string) $request->request->get('sujet'));
         $message = trim((string) $request->request->get('message'));
+        $saisie = ['nom' => $nom, 'email' => $emailVisiteur, 'sujet' => $sujet, 'message' => $message];
 
-        if ($nom === '' || $sujet === '' || $message === '' || !filter_var($emailVisiteur, FILTER_VALIDATE_EMAIL)) {
-            $this->addFlash('error', 'Merci de remplir correctement tous les champs.');
-            return $this->redirectToRoute('app_home', ['_fragment' => 'contact']);
+        if (!$this->isCsrfTokenValid('contact', (string) $request->request->get('_token'))) {
+            return $this->retourContact('erreur', ['session'], $saisie);
+        }
+
+        $erreurs = [];
+        if ($nom === '') {
+            $erreurs[] = 'nom';
+        }
+        if (!filter_var($emailVisiteur, FILTER_VALIDATE_EMAIL)) {
+            $erreurs[] = 'email';
+        }
+        if ($sujet === '') {
+            $erreurs[] = 'sujet';
+        }
+        if ($message === '') {
+            $erreurs[] = 'message';
+        }
+        if ($erreurs) {
+            return $this->retourContact('erreur', $erreurs, $saisie);
         }
 
         $email = (new Email())
@@ -745,9 +765,20 @@ class PortfolioController extends AbstractController
             ->subject('[Portfolio] ' . $sujet)
             ->text("De : $nom ($emailVisiteur)\n\n$message");
 
-        $mailer->send($email);
-        $this->addFlash('success', 'Message envoyé, merci ! Je reviens vers vous rapidement.');
+        try {
+            $mailer->send($email);
+        } catch (TransportExceptionInterface) {
+            return $this->retourContact('erreur', ['envoi'], $saisie);
+        }
 
-        return $this->redirectToRoute('app_home', ['_fragment' => 'contact']);
+        return $this->retourContact('ok');
+    }
+
+    /** Garde le résultat pour la page suivante et ramène la personne au message, près du formulaire. */
+    private function retourContact(string $statut, array $erreurs = [], array $saisie = []): Response
+    {
+        $this->addFlash('contact', ['statut' => $statut, 'erreurs' => $erreurs, 'saisie' => $saisie]);
+
+        return $this->redirectToRoute('app_home', ['_fragment' => 'contact-retour']);
     }
 }

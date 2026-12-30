@@ -1556,3 +1556,20 @@ body.lightbox-open { overflow: hidden; }
 .laptop__url--clair { color: #C7C9E0; }
 .project-note { color: #A78BFA; font-size: .875rem !important; }
 :root[data-theme="light"] .project-note { color: #6D28D9; }
+
+/* ---------- Formulaire de contact : confirmation et erreurs (templates/home/index.html.twig) ---------- */
+.contact-retour { scroll-margin-top: 110px; padding: 16px 18px; border-radius: 14px; border: 1px solid; text-align: left; display: grid; gap: 6px; font-size: .95rem; color: var(--text); }
+.contact-retour:focus { outline: 3px solid var(--sky); outline-offset: 3px; }
+.contact-retour__titre { font-weight: 700; }
+.contact-retour ul { margin: 2px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.contact-retour a { text-decoration: underline; text-underline-offset: 3px; }
+.contact-retour--ok { border-color: rgba(74, 222, 128, .6); background: rgba(74, 222, 128, .1); }
+.contact-retour--ok .contact-retour__titre { color: #86EFAC; }
+.contact-retour--erreur { border-color: rgba(251, 113, 133, .65); background: rgba(251, 113, 133, .1); }
+.contact-retour--erreur .contact-retour__titre { color: #FDA4AF; }
+.field-erreur { font-size: .875rem; color: #FDA4AF; }
+.field [aria-invalid="true"] { border-color: #FB7185; }
+:root[data-theme="light"] .contact-retour--ok .contact-retour__titre { color: #166534; }
+:root[data-theme="light"] .contact-retour--erreur .contact-retour__titre,
+:root[data-theme="light"] .field-erreur { color: #9F1239; }
+:root[data-theme="light"] .field [aria-invalid="true"] { border-color: #BE123C; }
