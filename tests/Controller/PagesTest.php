@@ -20,15 +20,14 @@ class PagesTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    public function testLesAutresFichesGardentLeurCarrouselEtLeurPartage(): void
+    public function testLaFicheDanyAiGardeSonCarrouselEtSonPartage(): void
     {
         $client = static::createClient();
-        foreach (['/projets/dany-ai', '/projets/perline-cookies'] as $url) {
-            $crawler = $client->request('GET', $url);
-            self::assertCount(1, $crawler->filter('[data-embla]'), $url);
-            self::assertCount(0, $crawler->filter('[data-roles]'), $url);
-            self::assertStringEndsWith('/images/og-cover.jpg', $crawler->filter('meta[property="og:image"]')->attr('content'));
-        }
+        $crawler = $client->request('GET', '/projets/dany-ai');
+        self::assertCount(1, $crawler->filter('[data-embla]'));
+        self::assertCount(0, $crawler->filter('[data-roles]'));
+        self::assertCount(0, $crawler->filter('.case-fierte'));
+        self::assertStringEndsWith('/images/og-cover.jpg', $crawler->filter('meta[property="og:image"]')->attr('content'));
         $crawler = $client->request('GET', '/');
         self::assertStringEndsWith('/images/og-cover.jpg', $crawler->filter('meta[property="og:image"]')->attr('content'));
     }
